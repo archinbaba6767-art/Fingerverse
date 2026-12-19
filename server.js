@@ -199,7 +199,7 @@ function serveStatic(req, res, pathname) {
       "Content-Length": stat.size,
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(self)",
+      "Permissions-Policy": "camera=(self), microphone=(self)",
       "Cache-Control": "no-cache",
     });
     if (req.method === "HEAD") return res.end();

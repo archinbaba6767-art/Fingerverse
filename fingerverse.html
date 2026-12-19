@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -9,8 +9,43 @@
     <title>FINGERVERSE</title>
     <style>
       :root {
-        --p: #a855f7;
-        --c: #22d3ee;
+        --p: #8b5cf6;
+        --c: #0ea5e9;
+        --bg: #f5f3ff;
+        --ink: #2a2352;
+        --gl: rgba(255, 255, 255, 0.8);
+        --bd: #c4b5fd;
+        --bt: #ede9fe;
+        --on1: #a78bfa;
+        --on2: #38bdf8;
+        --fs: 13px;
+      }
+      [data-theme="dark"] {
+        --bg: #0b0a1a;
+        --ink: #e8e6ff;
+        --gl: rgba(20, 16, 44, 0.8);
+        --bd: #6d49c9;
+        --bt: #2a1f4d;
+        --on1: #7c3aed;
+        --on2: #0891b2;
+      }
+      body[data-hc="on"] {
+        --ink: #000;
+      }
+      [data-theme="dark"] body[data-hc="on"] {
+        --ink: #fff;
+      }
+      body[data-hc="on"] button {
+        border-width: 2px;
+        border-color: var(--ink);
+      }
+      .lt button {
+        padding: 16px 18px;
+        font-size: calc(var(--fs) * 1.15);
+      }
+      .ra * {
+        transition: none !important;
+        animation: none !important;
       }
       * {
         box-sizing: border-box;
@@ -20,10 +55,10 @@
       html,
       body {
         height: 100%;
-        background: #07060f;
-        color: #e8e6ff;
+        background: var(--bg);
+        color: var(--ink);
         font:
-          13px system-ui,
+          var(--fs) system-ui,
           sans-serif;
         overflow: hidden;
       }
@@ -37,10 +72,10 @@
         display: none;
       }
       .g {
-        background: rgba(18, 14, 38, 0.74);
+        background: var(--gl);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid #a855f755;
+        border: 1px solid var(--bd);
         border-radius: 14px;
       }
       #T {
@@ -48,16 +83,16 @@
         top: 6px;
         left: 6px;
         right: 6px;
-        height: 40px;
+        height: 44px;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 0 10px;
-        z-index: 6;
+        padding: 0 8px;
+        z-index: 12;
       }
       #T b {
         flex: 1;
-        letter-spacing: 3px;
+        letter-spacing: 1px;
         background: linear-gradient(90deg, var(--p), var(--c));
         -webkit-background-clip: text;
         background-clip: text;
@@ -65,31 +100,38 @@
         font-size: 15px;
       }
       button,
-      select {
-        background: #2a1f4d;
-        color: #e8e6ff;
-        border: 1px solid #a855f777;
+      select,
+      input[type="text"],
+      input[type="url"] {
+        background: var(--bt);
+        color: var(--ink);
+        border: 1px solid var(--bd);
         border-radius: 9px;
-        padding: 7px 10px;
+        padding: 10px 13px;
         font: inherit;
       }
       button.on {
-        background: linear-gradient(135deg, #7c3aed, #0891b2);
+        background: linear-gradient(135deg, var(--on1), var(--on2));
+        color: #fff;
         border-color: var(--c);
+      }
+      #NV button {
+        clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+        border-radius: 0;
+        text-align: left;
       }
       .pn {
         position: fixed;
-        top: 52px;
+        top: 56px;
         bottom: 62px;
         width: min(270px, 80vw);
         padding: 10px;
         overflow: auto;
         transition: transform 0.25s;
-        z-index: 5;
+        z-index: 9;
       }
       #L {
-        left: 6px;
-        transform: translateX(-112%);
+        display: none;
       }
       #R {
         right: 6px;
@@ -104,12 +146,16 @@
         letter-spacing: 2px;
         color: var(--c);
       }
+      h3 {
+        margin-bottom: 8px;
+        color: var(--p);
+      }
       label {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin: 5px 0;
+        margin: 6px 0;
       }
       input[type="range"] {
         width: 55%;
@@ -118,6 +164,7 @@
         display: flex;
         gap: 5px;
         flex-wrap: wrap;
+        margin: 5px 0;
       }
       .row button {
         flex: 1;
@@ -153,12 +200,13 @@
       }
       #B button {
         margin-left: auto;
+        padding: 6px 10px;
       }
       #S {
         position: fixed;
         inset: 0;
-        z-index: 9;
-        background: #07060f;
+        z-index: 20;
+        background: var(--bg);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -180,7 +228,7 @@
         padding: 12px 26px;
       }
       #msg {
-        color: #fca5a5;
+        color: #dc2626;
         max-width: 340px;
       }
       #toast {
@@ -188,22 +236,161 @@
         top: 56px;
         left: 50%;
         transform: translateX(-50%);
-        z-index: 8;
+        z-index: 13;
         padding: 6px 12px;
         display: none;
       }
       small {
-        opacity: 0.75;
-        line-height: 1.6;
+        opacity: 0.8;
+        line-height: 1.5;
         max-width: 340px;
+        display: block;
+      }
+      #K {
+        position: fixed;
+        left: 6px;
+        bottom: 64px;
+        z-index: 6;
+        display: flex;
+        gap: 8px;
+        padding: 6px 8px;
+      }
+      #K button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        padding: 0;
+        border: 2px solid #fff9;
+      }
+      #G {
+        position: fixed;
+        top: 56px;
+        left: 6px;
+        right: 6px;
+        bottom: 62px;
+        z-index: 7;
+        padding: 12px;
+        overflow: auto;
+        display: none;
+      }
+      #G.open {
+        display: block;
+      }
+      #G li {
+        margin: 0 0 9px 16px;
+        line-height: 1.45;
+      }
+      #NV {
+        position: fixed;
+        top: 56px;
+        left: 6px;
+        z-index: 11;
+        padding: 8px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        width: min(240px, 80vw);
+      }
+      #NV.open {
+        display: flex;
+      }
+      #PG {
+        position: fixed;
+        top: 56px;
+        left: 6px;
+        right: 6px;
+        bottom: 56px;
+        z-index: 8;
+        padding: 12px;
+        overflow: auto;
+        display: none;
+      }
+      #PG.open {
+        display: block;
+      }
+      .pg {
+        display: none;
+      }
+      .pg.open {
+        display: block;
+      }
+      details {
+        margin: 8px 0;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 6px 10px;
+      }
+      summary {
+        font-weight: 600;
+        color: var(--p);
+        padding: 8px 0;
+      }
+      #msgs {
+        height: 34vh;
+        overflow: auto;
+        margin: 8px 0;
+      }
+      .m {
+        max-width: 86%;
+        padding: 8px 11px;
+        border-radius: 12px;
+        margin: 6px 0;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .m.u {
+        margin-left: auto;
+        background: var(--on1);
+        color: #fff;
+      }
+      .m.a {
+        background: var(--bt);
+        border: 1px solid var(--bd);
+      }
+      .m.s {
+        font-size: 11px;
+        opacity: 0.8;
+        text-align: center;
+        margin: 6px auto;
+      }
+      .m small {
+        font-size: 10px;
+        opacity: 0.75;
+        margin-top: 3px;
+      }
+      #fc {
+        width: 200px;
+        height: 150px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+      }
+      #live {
+        opacity: 0.7;
+        margin-left: 6px;
+      }
+      #CU {
+        position: fixed;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        border-radius: 50%;
+        border: 3px solid var(--ink);
+        z-index: 30;
+        pointer-events: none;
+        display: none;
+        background: conic-gradient(
+          var(--c) calc(var(--p) * 1turn),
+          transparent 0
+        );
       }
     </style>
   </head>
   <body>
     <canvas id="cv"></canvas><video id="v" playsinline muted></video>
     <div id="T" class="g">
-      <button id="bl">Settings</button><b>FINGERVERSE</b><span id="md"></span
-      ><button id="br">SHAPES</button>
+      <button id="bl">Menu</button><b>FINGERVERSE</b
+      ><button id="bg">Guide</button><button id="br">SHAPES</button>
     </div>
     <div id="L" class="pn g">
       <h4>CAMERA AND TRACKING</h4>
@@ -232,7 +419,8 @@
       <label>Skeleton<input type="checkbox" id="sk" checked /></label>
       <label>Joints<input type="checkbox" id="jt" checked /></label>
       <label>Fingertip coordinates<input type="checkbox" id="co" /></label>
-      <label>Particles<input type="checkbox" id="pa" checked /></label>
+      <label>Particles<input type="checkbox" id="pa" checked /></label
+      ><label>Voice<input type="checkbox" id="vc" checked /></label>
       <h4>SOUND</h4>
       <label
         >Volume<input
@@ -304,9 +492,263 @@
       </div>
     </div>
     <div id="B" class="g">
-      <span id="gs">Gesture: none</span><span id="fg">Fingers: none</span
-      ><span id="cf">Confidence: none</span><span id="fp">FPS: 0</span
-      ><span id="au">Audio: off</span><button id="rst">Reset</button>
+      <span id="md">Mode: shapes</span><span id="gs">Gesture: none</span
+      ><span id="fg">Fingers: none</span><span id="cf">Confidence: none</span
+      ><span id="fp">FPS: 0</span><span id="au">Audio: off</span
+      ><span id="stc">Camera: off</span><span id="stm">Mic: idle</span
+      ><button id="rst">Reset</button>
+    </div>
+    <div id="NV" class="g">
+      <button data-go="home">Home</button
+      ><button data-go="chat">AI Conversation</button
+      ><button data-go="voice">Voice Mode</button
+      ><button data-go="silent">Silent Mode</button
+      ><button data-go="history">History</button
+      ><button data-go="settings">Settings</button
+      ><button data-go="about">About Fingerverse</button>
+    </div>
+    <i id="CU"></i>
+    <div id="PG" class="g">
+      <section id="pg-chat" class="pg">
+        <h3>AI Conversation</h3>
+        <div class="row" id="comm">
+          <button data-c="voice">Voice</button
+          ><button data-c="silent">Silent lip</button
+          ><button data-c="auto">Automatic</button>
+        </div>
+        <small id="cinfo"></small>
+        <div id="vbox" class="row">
+          <button id="mic">Start listening</button
+          ><button id="mute">Mute mic</button><span id="live"></span>
+        </div>
+        <div id="sbox">
+          <div class="row"><button id="cam2">Camera off</button></div>
+          <canvas id="fc" width="200" height="150"></canvas>
+          <div id="lm"></div>
+          <small
+            >Silent mode tracks lip movement only. Turning lip shapes into words
+            needs a trained visual speech model, which this app does not
+            include, so it never guesses words. Type your message below and the
+            reply will be shown and spoken.</small
+          >
+        </div>
+        <div id="msgs"></div>
+        <div class="row">
+          <input
+            id="ti"
+            type="text"
+            placeholder="Type a message"
+            style="flex: 3"
+          /><button id="snd">Send</button>
+        </div>
+        <div class="row">
+          <button id="tp">Pause voice</button><button id="tr">Resume</button
+          ><button id="ts">Stop voice</button
+          ><button id="cc">Clear conversation</button>
+        </div>
+      </section>
+      <section id="pg-history" class="pg"></section>
+      <section id="pg-settings" class="pg">
+        <h3>Settings</h3>
+        <details open>
+          <summary>General Settings</summary>
+          <div id="s-gen">
+            <label
+              >Language<select id="lg">
+                <option value="en-US">English (US)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">Hindi</option>
+              </select></label
+            ><label
+              >Automatic mode switching<input type="checkbox" id="asw"
+            /></label>
+            <h4>INSTRUMENT SOUND</h4>
+          </div>
+        </details>
+        <details>
+          <summary>AI Settings</summary>
+          <div>
+            <label
+              >Response style<select id="rs">
+                <option value="short">Short</option>
+                <option value="detailed">Detailed</option>
+              </select></label
+            ><label>Auto voice playback<input type="checkbox" id="apb" /></label
+            ><label
+              >Use my own AI server<input type="checkbox" id="ext" /></label
+            ><input
+              type="url"
+              id="ep"
+              placeholder="https://your-server/chat"
+              style="width: 100%"
+            /><small
+              >When on, your messages are sent to that address. Keep API keys on
+              your server, never in this page. The server must accept POST with
+              messages and return JSON with a reply field.</small
+            >
+          </div>
+        </details>
+        <details>
+          <summary>Voice Settings</summary>
+          <div id="s-voice">
+            <label>Voice<select id="vs"></select></label
+            ><label
+              >Speed<input
+                type="range"
+                id="vr"
+                min=".6"
+                max="1.6"
+                step=".1" /></label
+            ><label
+              >Volume<input
+                type="range"
+                id="vv"
+                min="0"
+                max="1"
+                step=".1" /></label
+            ><button id="vt">Test voice</button>
+          </div>
+        </details>
+        <details>
+          <summary>Lip Recognition Settings</summary>
+          <div>
+            <label
+              >Mouth-open threshold<input
+                type="range"
+                id="ls"
+                min=".02"
+                max=".2"
+                step=".01" /></label
+            ><label>Show lip points<input type="checkbox" id="lp" /></label>
+          </div>
+        </details>
+        <details>
+          <summary>Camera Settings</summary>
+          <div id="s-cam">
+            <label>Camera preview<input type="checkbox" id="pv" /></label>
+          </div>
+        </details>
+        <details>
+          <summary>Microphone Settings</summary>
+          <div>
+            <label>Keep listening<input type="checkbox" id="cont" /></label
+            ><small
+              >The browser speech service has no sensitivity control, so none is
+              offered.</small
+            >
+          </div>
+        </details>
+        <details>
+          <summary>Appearance Settings</summary>
+          <div>
+            <label
+              >Theme<select id="th">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select></label
+            ><label
+              >Text size<input type="range" id="fs" min="12" max="20" /></label
+            ><label>Reduce animation<input type="checkbox" id="ra" /></label>
+          </div>
+        </details>
+        <details>
+          <summary>Accessibility</summary>
+          <div>
+            <label>High contrast<input type="checkbox" id="hc" /></label
+            ><label>Large touch targets<input type="checkbox" id="lt" /></label
+            ><label>Speak page names<input type="checkbox" id="ann" /></label>
+          </div>
+        </details>
+        <details>
+          <summary>Privacy and Permissions</summary>
+          <div>
+            <button id="kill" style="width: 100%">
+              Stop camera and microphone now</button
+            ><label
+              >Save conversations on this device<input
+                type="checkbox"
+                id="sh" /></label
+            ><button id="dh" style="width: 100%">Delete saved history</button
+            ><small
+              >Camera and microphone start only when you tap Start camera or
+              Start listening. Hand and lip tracking run on this device. Voice
+              mode uses your browser speech service, which may send audio to its
+              provider (Chrome sends it to Google). Text goes to an outside AI
+              only if you turn on your own server.</small
+            >
+          </div>
+        </details>
+        <details>
+          <summary>Performance Settings</summary>
+          <div id="s-perf">
+            <label
+              >Hand tracking rate<select id="sk2">
+                <option value="1">Every frame</option>
+                <option value="2">Every 2nd frame</option>
+                <option value="3">Every 3rd frame</option>
+              </select></label
+            >
+          </div>
+        </details>
+      </section>
+      <section id="pg-about" class="pg">
+        <h3>About Fingerverse</h3>
+        <small style="max-width: none"
+          >Fingerverse tracks your hands with the camera to create shapes, play
+          strings, draw and play a piano. Version 2 adds voice conversation,
+          silent lip tracking, a conversation page, history and settings.<br /><br />Voice
+          recognition and speech use your browser. The built-in helper is
+          rule-based: it controls the app but is not a language model. Silent
+          mode detects lip movement only and does not turn it into words.</small
+        >
+      </section>
+    </div>
+    <div id="K" class="g"></div>
+    <div id="G" class="g">
+      <h4>GUIDE</h4>
+      <ul>
+        <li>
+          <b>Point</b> (index finger only) moves a cursor. Hold still on any
+          button for about 0.7 s to press it. On a slider, hold at the spot you
+          want.
+        </li>
+        <li>
+          <b>Pinch</b> (thumb and index): in Shapes mode it creates the chosen
+          shape (drag to set its size) or moves a shape you pinch. In Draw mode
+          it draws.
+        </li>
+        <li>
+          <b>Fist</b> grabs the shape under your palm. <b>Open palm</b> releases
+          it.
+        </li>
+        <li>
+          <b>Both hands</b> holding a shape: move apart or together to resize,
+          turn your hands to rotate.
+        </li>
+        <li>
+          <b>Thumbs up</b> switches to the next shape. The app says its name.
+        </li>
+        <li>
+          <b>Four fingers</b> switches to the next colour. You can also point at
+          a colour dot.
+        </li>
+        <li>
+          <b>Peace sign</b> switches to the next mode.
+          <b>Three fingers</b> deletes the selected shape.
+        </li>
+        <li>
+          <b>Draw mode</b>: draw a triangle, four-sided shape, pentagon,
+          hexagon, circle or straight line, in one stroke or in several separate
+          lines. Wait about 1 s and the app guesses the shape, cleans it up and
+          says its name.
+        </li>
+        <li>
+          <b>Strings mode</b>: pinch with both hands and release to leave a
+          string. Cross it with any finger to play it.
+        </li>
+        <li><b>Piano mode</b>: touch a fingertip to the keys at the bottom.</li>
+      </ul>
+      <button id="gx" style="width: 100%">Close guide</button>
     </div>
     <div id="toast" class="g"></div>
     <div id="S">
@@ -327,7 +769,7 @@
         dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
       let W, H;
       function rs() {
-        const r = Math.min(devicePixelRatio || 1, 2);
+        const r = Math.min(devicePixelRatio || 1, 1.25);
         W = innerWidth;
         H = innerHeight;
         cv.width = W * r;
@@ -372,13 +814,16 @@
         KL = Array(8).fill(0),
         KS = {},
         cd = {},
-        fps = 60;
+        fps = 60,
+        lastDraw = 0,
+        CUR = null,
+        dw = {};
       const HS = [{}, {}],
         TIPS = [4, 8, 12, 16, 20],
         FN = ["Thumb", "Index", "Middle", "Ring", "Pinky"];
       const FC = {
         L: ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#f97316"],
-        R: ["#d946ef", "#22d3ee", "#a855f7", "#ffffff", "#f472b6"],
+        R: ["#d946ef", "#22d3ee", "#a855f7", "#334155", "#f472b6"],
       };
       const WAVE = ["sawtooth", "triangle", "sine", "square", "triangle"],
         SC = [1, 1.122, 1.26, 1.498, 1.682],
@@ -433,13 +878,7 @@
         torus: "Torus",
       };
       const D3 = ["cube", "sphere", "pyramid", "torus"],
-        NG = { triangle: 3, pentagon: 5, hexagon: 6, octagon: 8 },
-        MODE_NAMES = {
-          shapes: "Shapes",
-          strings: "Strings",
-          draw: "Draw",
-          music: "Piano",
-        };
+        NG = { triangle: 3, pentagon: 5, hexagon: 6, octagon: 8 };
       /* ---- 3D wireframe models ---- */
       const M3 = {};
       (() => {
@@ -539,13 +978,21 @@
       })();
       /* ---- shape rendering ---- */
       function lit(h, a) {
+        if (!/^#[0-9a-f]{6}$/i.test(h)) return h;
         const n = parseInt(h.slice(1), 16),
           f = (v) => Math.round(v + (255 - v) * a);
         return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
       }
-      function path2(c, t, r) {
+      function path2(c, t, r, pts) {
         c.beginPath();
         let open = 0;
+        if (t == "poly") {
+          pts.forEach((q, i) =>
+            i ? c.lineTo(q.x * r, q.y * r) : c.moveTo(q.x * r, q.y * r),
+          );
+          c.closePath();
+          return 0;
+        }
         if (t == "circle") c.arc(0, 0, r, 0, 7);
         else if (t == "square") c.rect(-r, -r, 2 * r, 2 * r);
         else if (t == "rectangle") c.rect(-r * 1.4, -r * 0.8, r * 2.8, r * 1.6);
@@ -616,12 +1063,12 @@
         c.restore();
         c.rotate(s.rot);
         c.shadowColor = col;
-        c.shadowBlur = s === S.sel ? 28 : 16;
+        c.shadowBlur = s === S.sel ? 18 : 9;
         c.lineWidth = s === S.sel ? 3.5 : 2.5;
         c.strokeStyle = col;
         c.lineJoin = "round";
         if (!s.d3) {
-          const open = path2(c, s.type, r);
+          const open = path2(c, s.type, r, s.pts);
           if (!open) {
             const gr = c.createRadialGradient(
               -r * 0.3,
@@ -705,22 +1152,8 @@
       });
       function pick(pt) {
         for (let i = shapes.length - 1; i >= 0; i--) {
-          const s = shapes[i],
-            dx = pt.x - s.x,
-            dy = pt.y - s.y,
-            ca = Math.cos(-s.rot),
-            sa = Math.sin(-s.rot),
-            lx = dx * ca - dy * sa,
-            ly = dx * sa + dy * ca,
-            r = s.size;
-          if (s.type == "rectangle") {
-            if (Math.abs(lx) <= r * 1.4 + 10 && Math.abs(ly) <= r * 0.8 + 10)
-              return s;
-          } else if (s.type == "square") {
-            if (Math.abs(lx) <= r + 10 && Math.abs(ly) <= r + 10) return s;
-          } else if (s.type == "line") {
-            if (Math.abs(lx) <= r + 10 && Math.abs(ly) <= 16) return s;
-          } else if (Math.hypot(lx, ly) < r * 1.15 + 10) return s;
+          const s = shapes[i];
+          if (dist(s, pt) < s.size * 1.15 + 10) return s;
         }
         return null;
       }
@@ -778,6 +1211,232 @@
             c,
           });
       }
+      /* ---- voice, colour, shape cycling, shape guessing, finger press ---- */
+      const COL = [
+          "#a855f7",
+          "#22d3ee",
+          "#f472b6",
+          "#facc15",
+          "#4ade80",
+          "#fb923c",
+          "#ef4444",
+          "#334155",
+        ],
+        CN = [
+          "purple",
+          "cyan",
+          "pink",
+          "yellow",
+          "green",
+          "orange",
+          "red",
+          "dark",
+        ],
+        TY = Object.keys(NAMES);
+      function say(t) {
+        if ($("#vc").checked) speak(t);
+      }
+      function setColor(c) {
+        S.color = c;
+        if (S.sel) S.sel.color = c;
+        $("#co2").value = c;
+        say(CN[COL.indexOf(c)] || "colour");
+      }
+      const nextColor = () => setColor(COL[(COL.indexOf(S.color) + 1) % 8]);
+      function setType(t) {
+        S.type = t;
+        document
+          .querySelectorAll(".sh")
+          .forEach((q) => q.classList.toggle("on", q.dataset.t == t));
+        say(NAMES[t]);
+      }
+      const cycleType = (d) =>
+        setType(TY[(TY.indexOf(S.type) + d + TY.length) % TY.length]);
+      function press(t, tp) {
+        if (t.tagName == "LABEL") {
+          t = t.querySelector("input,select");
+          if (!t) return;
+        }
+        if (t.type == "range") {
+          const r = t.getBoundingClientRect();
+          t.value =
+            +t.min + (+t.max - +t.min) * cl((tp.x - r.left) / r.width, 0, 1);
+          t.dispatchEvent(new Event("input"));
+          t.dispatchEvent(new Event("change"));
+        } else if (t.tagName == "SELECT") {
+          t.selectedIndex = (t.selectedIndex + 1) % t.options.length;
+          t.dispatchEvent(new Event("change"));
+        } else if (t.type != "color") t.click();
+      }
+      const pd = (p, a, b) => {
+        const dx = b.x - a.x,
+          dy = b.y - a.y,
+          l = Math.hypot(dx, dy);
+        return l
+          ? Math.abs(dy * p.x - dx * p.y + b.x * a.y - b.y * a.x) / l
+          : dist(p, a);
+      };
+      function rdp(p, e) {
+        if (p.length < 3) return p;
+        let m = 0,
+          ix = 0;
+        const a = p[0],
+          b = p[p.length - 1];
+        for (let i = 1; i < p.length - 1; i++) {
+          const d = pd(p[i], a, b);
+          if (d > m) {
+            m = d;
+            ix = i;
+          }
+        }
+        return m > e
+          ? rdp(p.slice(0, ix + 1), e)
+              .slice(0, -1)
+              .concat(rdp(p.slice(ix), e))
+          : [a, b];
+      }
+      function chain(g, dg) {
+        const seg = g.map((s) => [s.p[0], s.p[s.p.length - 1]]),
+          first = seg.shift(),
+          v = [];
+        let cur = first[1];
+        while (seg.length) {
+          let bi = 0,
+            bf = 0,
+            bd = 1e9;
+          seg.forEach((q, i) => {
+            const d0 = dist(cur, q[0]),
+              d1 = dist(cur, q[1]);
+            if (d0 < bd) {
+              bd = d0;
+              bi = i;
+              bf = 0;
+            }
+            if (d1 < bd) {
+              bd = d1;
+              bi = i;
+              bf = 1;
+            }
+          });
+          if (bd > dg * 0.3) return null;
+          let q = seg.splice(bi, 1)[0];
+          if (bf) q = [q[1], q[0]];
+          v.push({ x: (cur.x + q[0].x) / 2, y: (cur.y + q[0].y) / 2 });
+          cur = q[1];
+        }
+        if (dist(cur, first[0]) > dg * 0.3) return null;
+        v.push({ x: (cur.x + first[0].x) / 2, y: (cur.y + first[0].y) / 2 });
+        return v;
+      }
+      function polyName(v) {
+        const n = v.length;
+        if (n == 3) return "Triangle";
+        if (n == 4) {
+          const ang = v.map((q, i) => {
+              const a = v[(i + 3) % 4],
+                b = v[(i + 1) % 4],
+                u = { x: a.x - q.x, y: a.y - q.y },
+                w = { x: b.x - q.x, y: b.y - q.y };
+              return (
+                Math.acos(
+                  cl(
+                    (u.x * w.x + u.y * w.y) /
+                      (Math.hypot(u.x, u.y) * Math.hypot(w.x, w.y) || 1),
+                    -1,
+                    1,
+                  ),
+                ) * 57.3
+              );
+            }),
+            sd = v.map((q, i) => dist(q, v[(i + 1) % 4]));
+          return ang.every((a) => Math.abs(a - 90) < 18)
+            ? Math.max(...sd) / Math.min(...sd) < 1.25
+              ? "Square"
+              : "Rectangle"
+            : "Quadrilateral";
+        }
+        return n == 5 ? "Pentagon" : n == 6 ? "Hexagon" : "Polygon";
+      }
+      function recognize() {
+        const g = strokes.filter((s) => s.pend);
+        g.forEach((s) => (s.pend = 0));
+        const all = [].concat(...g.map((s) => s.p));
+        if (all.length < 8) return;
+        const xs = all.map((q) => q.x),
+          ys = all.map((q) => q.y),
+          dg = Math.hypot(
+            Math.max(...xs) - Math.min(...xs),
+            Math.max(...ys) - Math.min(...ys),
+          );
+        if (dg < 50) return;
+        const str = (s) => {
+          const a = s.p[0],
+            b = s.p[s.p.length - 1],
+            L = dist(a, b);
+          return L > 30 && Math.max(...s.p.map((q) => pd(q, a, b))) < L * 0.12;
+        };
+        let v = null,
+          line = 0;
+        if (g.length > 1 && g.every(str)) v = chain(g, dg);
+        else if (g.length == 1) {
+          const p = g[0].p,
+            a = p[0],
+            b = p[p.length - 1];
+          if (str(g[0])) {
+            v = [a, b];
+            line = 1;
+          } else if (dist(a, b) < dg * 0.3) {
+            let r = rdp(p.concat([a]), dg * 0.045);
+            r.pop();
+            if (r.length < 7)
+              r = r.filter((q, i) => {
+                const a = r[(i + r.length - 1) % r.length],
+                  b = r[(i + 1) % r.length];
+                let d = Math.abs(
+                  Math.atan2(b.y - q.y, b.x - q.x) -
+                    Math.atan2(q.y - a.y, q.x - a.x),
+                );
+                if (d > Math.PI) d = 2 * Math.PI - d;
+                return d > 0.5;
+              });
+            v = r;
+          }
+        }
+        if (!v || v.length < (line ? 2 : 3)) return;
+        let s, nm;
+        const c = {
+          x: v.reduce((a, q) => a + q.x, 0) / v.length,
+          y: v.reduce((a, q) => a + q.y, 0) / v.length,
+        };
+        if (line) {
+          s = mk("line", {
+            x: (v[0].x + v[1].x) / 2,
+            y: (v[0].y + v[1].y) / 2,
+          });
+          s.size = dist(v[0], v[1]) / 2;
+          s.rot = Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x);
+          nm = "Line";
+        } else if (v.length >= 7) {
+          s = mk("circle", c);
+          s.size = all.reduce((a, q) => a + dist(q, c), 0) / all.length;
+          nm = "Circle";
+        } else {
+          const r = Math.max(...v.map((q) => dist(q, c)));
+          s = mk("poly", c);
+          s.size = r;
+          s.pts = v.map((q) => ({ x: (q.x - c.x) / r, y: (q.y - c.y) / r }));
+          nm = polyName(v);
+        }
+        s.color = g[0].c;
+        strokes = strokes.filter((q) => !g.includes(q));
+        shapes.push(s);
+        S.sel = s;
+        burst(c.x, c.y, s.color, 30);
+        say(nm);
+        toast("Guessed: " + nm);
+        syncUI();
+        snap();
+      }
       /* ---- history ---- */
       function snap() {
         hist = hist.slice(0, hi + 1);
@@ -787,15 +1446,11 @@
       }
       function restore(j) {
         const o = JSON.parse(j);
-        if (!o || typeof o !== "object") throw new Error("Invalid scene data");
         shapes = Array.isArray(o.shapes) ? o.shapes : [];
         strokes = Array.isArray(o.strokes) ? o.strokes : [];
         strings = Array.isArray(o.strings) ? o.strings : [];
-        nid =
-          shapes.reduce((m, s) => Math.max(m, s.id || 0), nid - 1) + 1;
+        nid = shapes.reduce((m, s) => Math.max(m, (s.id || 0) + 1), nid);
         S.sel = null;
-        live = null;
-        T2 = null;
         HS.forEach((h) => {
           h.grab = null;
           h.cur = null;
@@ -810,11 +1465,7 @@
         };
       function del() {
         if (!S.sel) return;
-        const target = S.sel;
-        shapes = shapes.filter((s) => s !== target);
-        HS.forEach((h) => {
-          if (h.grab && h.grab.o === target) h.grab = null;
-        });
+        shapes = shapes.filter((s) => s !== S.sel);
         S.sel = null;
         snap();
       }
@@ -835,14 +1486,13 @@
         S.mode = m;
         live = null;
         T2 = null;
-        KS = {};
         HS.forEach((h) => drop(h));
         document
           .querySelectorAll("#modes button")
           .forEach((b) => b.classList.toggle("on", b.dataset.m == m));
-        const label = MODE_NAMES[m] || m;
-        $("#md").textContent = label;
-        toast("Mode: " + label);
+        $("#md").textContent = "Mode: " + m;
+        toast("Mode: " + m);
+        say(m + " mode");
       }
       function drop(h) {
         if (h.grab) {
@@ -850,9 +1500,8 @@
           snap();
         }
         if (h.cur) {
-          if (h.cur.p.length < 2) strokes = strokes.filter((s) => s !== h.cur);
-          else snap();
           h.cur = null;
+          snap();
         }
         h.wh = false;
       }
@@ -910,6 +1559,7 @@
             h.grab = { o: s, c: 1, ox: pt.x, oy: pt.y };
             burst(pt.x, pt.y, s.color, 34);
             buzz(20);
+            say(NAMES[s.type]);
           }
           syncUI();
         }
@@ -925,36 +1575,79 @@
           }
         }
         if ((!hn || h.g == "Open palm") && h.grab) {
-          const wasCreate = h.grab.c;
           h.grab = null;
           snap();
-          if (wasCreate) syncUI();
         }
         h.wh = hn;
       }
       function act() {
         const A = HS.filter((h) => h.on),
           t = performance.now();
-        A.forEach((h) => {
-          if (h.g == "Peace" && cool("m", 1300)) {
-            const M = ["shapes", "strings", "draw", "music"];
-            setMode(M[(M.indexOf(S.mode) + 1) % 4]);
-          }
-          if (
-            h.g == "Three fingers" &&
-            S.sel &&
-            S.mode == "shapes" &&
-            cool("d", 1000)
-          ) {
-            del();
-            syncUI();
-          }
-          if (h.pinch && !h.wp) {
-            if (t - (h.lr || 0) < 450) h.dbl = t;
-            h.lr = t;
-          }
-        });
+        const onHome = page == "home";
+        if (onHome)
+          A.forEach((h) => {
+            if (h.g == "Peace" && cool("m", 1300)) {
+              const M = ["shapes", "strings", "draw", "music"];
+              setMode(M[(M.indexOf(S.mode) + 1) % 4]);
+            }
+            if (
+              h.g == "Three fingers" &&
+              S.sel &&
+              S.mode == "shapes" &&
+              cool("d", 1000)
+            ) {
+              del();
+              syncUI();
+            }
+            if (h.g == "Thumbs up" && cool("n", 900)) cycleType(1);
+            if (h.g == "Four fingers" && cool("c", 700)) nextColor();
+            if (h.pinch && !h.wp) {
+              if (t - (h.lr || 0) < 450) h.dbl = t;
+              h.lr = t;
+            }
+          });
+        const pg = A.find((h) => h.g.startsWith("Point"));
+        if (pg) {
+          const tp = pg.pts[8],
+            ce = document.elementFromPoint(tp.x, tp.y),
+            el = ce && ce.closest("button,select,input,label,summary");
+          CUR = { x: tp.x, y: tp.y, p: 0 };
+          if (el) {
+            if (dw.el !== el)
+              dw = {
+                el,
+                t,
+                done: 0,
+                rng: !!(
+                  el.type == "range" ||
+                  (el.querySelector && el.querySelector("[type=range]"))
+                ),
+              };
+            if (dw.done && dw.rng && Math.abs(tp.x - dw.px) > 40)
+              dw = { el, t, done: 0, rng: 1 };
+            CUR.p = dw.done ? 1 : Math.min(1, (t - dw.t) / 700);
+            if (CUR.p >= 1 && !dw.done) {
+              dw.done = 1;
+              dw.px = tp.x;
+              press(el, tp);
+            }
+          } else dw = {};
+        } else {
+          CUR = null;
+          dw = {};
+        }
+        const cu = $("#CU");
+        if (CUR) {
+          cu.style.display = "block";
+          cu.style.left = CUR.x + "px";
+          cu.style.top = CUR.y + "px";
+          cu.style.setProperty("--p", CUR.p);
+        } else cu.style.display = "none";
         const hold = (h) => h.on && (h.pinch || h.g == "Fist");
+        if (!onHome) {
+          HS.forEach((h) => (h.wp = h.pinch));
+          return;
+        }
         if (S.mode == "shapes") {
           if (hold(HS[0]) && hold(HS[1]) && S.sel) {
             const pt = (h) => (h.pinch ? h.ip : h.c),
@@ -963,7 +1656,7 @@
               d = dist(a, b),
               an = Math.atan2(b.y - a.y, b.x - a.x),
               o = S.sel;
-            if (!T2) T2 = { d: d || 1, a: an, s: o.size, r: o.rot, y: o.ry };
+            if (!T2) T2 = { d, a: an, s: o.size, r: o.rot, y: o.ry };
             o.size = cl((T2.s * d) / T2.d, 15, Math.min(W, H) * 0.6);
             const da = an - T2.a;
             if (o.d3) o.ry = T2.y + da * 1.5;
@@ -976,7 +1669,6 @@
             if (T2) {
               T2 = null;
               snap();
-              syncUI();
             }
             A.forEach(single);
           }
@@ -1007,18 +1699,15 @@
           A.forEach((h) => {
             if (h.pinch) {
               if (!h.cur) {
-                h.cur = { c: S.color, p: [] };
+                h.cur = { c: S.color, p: [], pend: 1 };
                 strokes.push(h.cur);
               }
-              const pts = h.cur.p,
-                lp = pts[pts.length - 1];
-              if (!lp || Math.hypot(h.ip.x - lp.x, h.ip.y - lp.y) >= 3)
-                pts.push({ x: h.ip.x, y: h.ip.y });
+              h.cur.p.push({ x: h.ip.x, y: h.ip.y });
+              lastDraw = t;
             } else if (h.cur) {
-              if (h.cur.p.length < 2)
-                strokes = strokes.filter((s) => s !== h.cur);
-              else snap();
               h.cur = null;
+              lastDraw = t;
+              snap();
             }
           });
         } else if (S.mode == "music") {
@@ -1051,7 +1740,7 @@
               TIPS.forEach((tp, i) => {
                 const c = h.pts[tp],
                   sp = dist(c, h.prev[tp]);
-                if (sp > 6 && parts.length < 450)
+                if (sp > 6 && parts.length < 250)
                   for (let k = 0; k < Math.min(4, (1 + sp / 15) | 0); k++)
                     parts.push({
                       x: c.x,
@@ -1077,18 +1766,13 @@
               strings.forEach((s) => {
                 const ex = s.b.x - s.a.x,
                   ey = s.b.y - s.a.y,
-                  mx = c.x - p.x,
-                  my = c.y - p.y,
-                  den = ex * my - ey * mx;
-                if (Math.abs(den) < 1e-6 || n - s.lt <= 90) return;
-                const qpx = p.x - s.a.x,
-                  qpy = p.y - s.a.y,
-                  u = (qpx * my - qpy * mx) / den,
-                  v = (qpx * ey - qpy * ex) / den;
-                if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+                  l2 = ex * ex + ey * ey || 1,
+                  s1 = ex * (p.y - s.a.y) - ey * (p.x - s.a.x),
+                  s2 = ex * (c.y - s.a.y) - ey * (c.x - s.a.x),
+                  u = ((c.x - s.a.x) * ex + (c.y - s.a.y) * ey) / l2;
+                if (s1 * s2 < 0 && u > 0 && u < 1 && n - s.lt > 90) {
                   s.lt = n;
-                  const l2 = ex * ex + ey * ey || 1,
-                    sp = dist(c, p),
+                  const sp = dist(c, p),
                     len = Math.sqrt(l2),
                     f = cl((220 * 500) / len, 65, 1800) * S.pitch * SC[fi];
                   s.vib = 1;
@@ -1111,9 +1795,8 @@
       }
       function process(r) {
         const vw = vid.videoWidth,
-          vh = vid.videoHeight;
-        if (!vw || !vh) return;
-        const sc = Math.max(W / vw, H / vh),
+          vh = vid.videoHeight,
+          sc = Math.max(W / vw, H / vh),
           ox = (W - vw * sc) / 2,
           oy = (H - vh * sc) / 2,
           seen = [0, 0];
@@ -1146,7 +1829,6 @@
         HS.forEach((h, k) => {
           if (!seen[k] && h.on) {
             drop(h);
-            TIPS.forEach((tp) => delete KS[h.label + tp]);
             h.on = false;
             h.pts = null;
             h.prev = null;
@@ -1171,13 +1853,13 @@
         ctx.save();
         ctx.strokeStyle = s.col;
         ctx.shadowColor = s.col;
-        ctx.shadowBlur = 12 + s.vib * 14;
+        ctx.shadowBlur = 6 + s.vib * 10;
         ctx.lineWidth = 2.5 + s.vib * 2;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo(mx, my, b.x, b.y);
         ctx.stroke();
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = DK() ? "#fff" : "#2a2352";
         [a, b].forEach((q) => {
           ctx.beginPath();
           ctx.arc(q.x, q.y, 5, 0, 7);
@@ -1198,8 +1880,6 @@
         if (S.skel) {
           ctx.strokeStyle = "#22d3ee";
           ctx.lineWidth = 2.5;
-          ctx.shadowColor = "#22d3ee";
-          ctx.shadowBlur = 8;
           ctx.beginPath();
           HC.forEach(([a, b]) => {
             ctx.moveTo(p[a].x, p[a].y);
@@ -1208,21 +1888,24 @@
           ctx.stroke();
         }
         if (S.joints) {
-          ctx.shadowColor = "#a855f7";
-          ctx.shadowBlur = 12;
           p.forEach((q, i) => {
             const ti = TIPS.indexOf(i);
             ctx.fillStyle =
               ti >= 0 && (S.mode == "strings" || S.mode == "music")
                 ? FC[h.label[0]][ti]
                 : "#a855f7";
+            ctx.globalAlpha = 0.25;
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, ti >= 0 ? 11 : 8, 0, 7);
+            ctx.fill();
+            ctx.globalAlpha = 1;
             ctx.beginPath();
             ctx.arc(q.x, q.y, ti >= 0 ? 6 : 4, 0, 7);
             ctx.fill();
           });
         }
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = DK() ? "#fff" : "#2a2352";
         ctx.font = "12px system-ui";
         ctx.fillText(
           `${h.label} ${(h.score * 100) | 0}%`,
@@ -1240,9 +1923,9 @@
         ctx.restore();
       }
       function render(dt) {
-        ctx.fillStyle = "#07060f";
+        ctx.fillStyle = DK() ? "#07060f" : "#f5f3ff";
         ctx.fillRect(0, 0, W, H);
-        if (vid.readyState >= 2 && vid.videoWidth && vid.videoHeight) {
+        if (S.preview && vid.readyState >= 2) {
           const vw = vid.videoWidth,
             vh = vid.videoHeight,
             sc = Math.max(W / vw, H / vh);
@@ -1259,7 +1942,7 @@
             vh * sc,
           );
           ctx.restore();
-          ctx.fillStyle = "rgba(7,6,15,.4)";
+          ctx.fillStyle = DK() ? "rgba(7,6,15,.4)" : "rgba(255,255,255,.25)";
           ctx.fillRect(0, 0, W, H);
         }
         ctx.lineCap = ctx.lineJoin = "round";
@@ -1278,7 +1961,7 @@
           ctx.restore();
         });
         shapes.forEach((s) => {
-          if (s.d3 && s !== S.sel) s.ry += dt * 0.6;
+          if (s.d3 && s !== S.sel) s.ry += dt * (S.ra ? 0 : 0.6);
           drawShape(ctx, s);
         });
         if (S.sel) {
@@ -1302,7 +1985,7 @@
           drawString({
             a: live.a,
             b: live.b,
-            col: "#fff",
+            col: DK() ? "#fff" : "#2a2352",
             amp: 0,
             vib: 0,
             t: 0,
@@ -1320,7 +2003,7 @@
             ctx.strokeRect(i * kw + 1, H - kh, kw - 2, kh);
           }
         }
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = DK() ? "lighter" : "source-over";
         parts = parts.filter((p) => (p.l -= dt * 1.4) > 0);
         parts.forEach((p) => {
           p.x += p.vx * dt;
@@ -1344,6 +2027,18 @@
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         HS.forEach((h) => h.on && drawHand(h));
+        if (CUR) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(CUR.x, CUR.y, 16, 0, 7);
+          ctx.stroke();
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(CUR.x, CUR.y, 16, -1.57, -1.57 + 6.283 * CUR.p);
+          ctx.stroke();
+        }
       }
       function hud() {
         const A = HS.filter((h) => h.on),
@@ -1376,6 +2071,9 @@
         $("#fp").textContent = "FPS: " + (fps | 0);
         $("#au").textContent =
           "Audio: " + (AC ? (AC.state == "running" ? "on" : "paused") : "off");
+        $("#stc").textContent = "Camera: " + (camOn ? "on" : "off");
+        $("#stm").textContent =
+          "Mic: " + (S.micMuted ? "muted" : listening ? "listening" : "idle");
       }
       let last = performance.now(),
         lv = -1,
@@ -1386,7 +2084,12 @@
           dt = Math.min(0.1, (n - last) / 1000 || 0.016);
         last = n;
         fps = fps * 0.9 + (1 / dt) * 0.1;
-        if (HL && vid.readyState >= 2 && vid.currentTime != lv) {
+        if (
+          HL &&
+          vid.readyState >= 2 &&
+          vid.currentTime != lv &&
+          ++fc % S.skip == 0
+        ) {
           lv = vid.currentTime;
           try {
             process(HL.detectForVideo(vid, n));
@@ -1394,6 +2097,13 @@
             console.error(e);
           }
         }
+        if (
+          strokes.some((s) => s.pend) &&
+          !HS.some((h) => h.cur) &&
+          n - lastDraw > 1300
+        )
+          recognize();
+        faceStep(n);
         render(dt);
         if (n - hl > 250) {
           hl = n;
@@ -1410,10 +2120,12 @@
             facingMode: S.facing,
             width: { ideal: 640 },
             height: { ideal: 480 },
+            frameRate: { ideal: 60, min: 30 },
           },
           audio: false,
         });
         await vid.play();
+        camOn = true;
         lv = -1;
         HS.forEach((h) => {
           h.pts = null;
@@ -1489,8 +2201,16 @@
       ck("jt", "joints");
       ck("co", "coords");
       ck("pa", "part");
-      $("#bl").onclick = () => $("#L").classList.toggle("open");
-      $("#br").onclick = () => $("#R").classList.toggle("open");
+      $("#bl").onclick = () => {
+        $("#R").classList.remove("open");
+        $("#G").classList.remove("open");
+        $("#NV").classList.toggle("open");
+      };
+      $("#br").onclick = () => {
+        $("#NV").classList.remove("open");
+        $("#G").classList.remove("open");
+        $("#R").classList.toggle("open");
+      };
       document
         .querySelectorAll("#modes button")
         .forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
@@ -1546,7 +2266,8 @@
         snap();
         toast("Scene cleared");
       };
-      const hasApi = location.protocol === "http:" || location.protocol === "https:";
+      const hasApi =
+        location.protocol === "http:" || location.protocol === "https:";
       $("#sv").onclick = async () => {
         const json = JSON.stringify({ shapes, strokes, strings });
         let savedLocal = false;
@@ -1605,6 +2326,7 @@
       Object.keys(NAMES).forEach((t) => {
         const b = document.createElement("button");
         b.className = "sh";
+        b.dataset.t = t;
         const c = document.createElement("canvas");
         c.width = c.height = 96;
         b.append(c, NAMES[t]);
@@ -1623,10 +2345,7 @@
           ry: 0.6,
         });
         b.onclick = () => {
-          S.type = t;
-          document
-            .querySelectorAll(".sh")
-            .forEach((q) => q.classList.toggle("on", q === b));
+          setType(t);
           const s = mk(t, { x: W / 2, y: H / 2 });
           shapes.push(s);
           S.sel = s;
@@ -1639,6 +2358,646 @@
         grid.append(b);
       });
       grid.firstChild.classList.add("on");
+      COL.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.style.background = c;
+        b.title = CN[i];
+        b.setAttribute("aria-label", CN[i] + " colour");
+        b.onclick = () => setColor(c);
+        $("#K").append(b);
+      });
+      $("#bg").onclick = () => {
+        $("#NV").classList.remove("open");
+        $("#R").classList.remove("open");
+        $("#G").classList.toggle("open");
+      };
+      $("#gx").onclick = () => $("#G").classList.remove("open");
+      /* ---- Navigation, conversation, voice, lips, settings ---- */
+      Object.assign(S, {
+        comm: "auto",
+        lang: "en-US",
+        asw: true,
+        style: "short",
+        apb: true,
+        ext: false,
+        ep: "",
+        vname: "",
+        vr: 1,
+        vv: 1,
+        lsens: 0.08,
+        lipdots: true,
+        preview: true,
+        cont: false,
+        micMuted: false,
+        skip: 1,
+        saveHist: true,
+        announce: false,
+        vc: true,
+        theme: "light",
+        fsz: 13,
+        ra: false,
+        hc: false,
+        lt: false,
+      });
+      let fc = 0,
+        CH = [],
+        HX = [],
+        camOn = false,
+        wantListen = false,
+        rec = null,
+        listening = false,
+        micDenied = false,
+        face = null,
+        faceP = null,
+        fcT = 0,
+        lipHist = [],
+        LIPS = [],
+        page = "home";
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition,
+        DK = () => document.documentElement.dataset.theme == "dark";
+      const mv = (id, to) => $("#" + to).append($("#" + id).parentElement);
+      ["vo", "du", "pi"].forEach((i) => mv(i, "s-gen"));
+      ["sk", "jt", "co"].forEach((i) => mv(i, "s-cam"));
+      $("#s-cam").prepend($("#flip").parentElement);
+      mv("vc", "s-voice");
+      ["sm", "se", "pa"].forEach((i) => mv(i, "s-perf"));
+      const LS = (k, v) => {
+        try {
+          return v === undefined
+            ? JSON.parse(localStorage.getItem(k) || "null")
+            : localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {
+          return null;
+        }
+      };
+      let PV = LS("fingerverse-prefs") || {};
+      function apply(k) {
+        const d = document.documentElement,
+          b = document.body;
+        if (k == "theme") d.dataset.theme = S.theme;
+        if (k == "fsz") d.style.setProperty("--fs", S.fsz + "px");
+        if (k == "ra") b.classList.toggle("ra", S.ra);
+        if (k == "hc") b.dataset.hc = S.hc ? "on" : "";
+        if (k == "lt") b.classList.toggle("lt", S.lt);
+        if (k == "cont" && rec) rec.continuous = S.cont;
+      }
+      function bind(id, key, ty) {
+        const e = $("#" + id),
+          ck = e.type == "checkbox";
+        if (key in PV) S[key] = PV[key];
+        if (ck) e.checked = !!S[key];
+        else e.value = S[key];
+        e.addEventListener(
+          ck || e.tagName == "SELECT" ? "change" : "input",
+          () => {
+            S[key] = ck ? e.checked : ty == "n" ? +e.value : e.value;
+            PV[key] = S[key];
+            LS("fingerverse-prefs", PV);
+            apply(key);
+          },
+        );
+      }
+      [
+        ["lg", "lang"],
+        ["asw", "asw"],
+        ["rs", "style"],
+        ["apb", "apb"],
+        ["ext", "ext"],
+        ["ep", "ep"],
+        ["vs", "vname"],
+        ["vr", "vr", "n"],
+        ["vv", "vv", "n"],
+        ["ls", "lsens", "n"],
+        ["lp", "lipdots"],
+        ["pv", "preview"],
+        ["cont", "cont"],
+        ["th", "theme"],
+        ["fs", "fsz", "n"],
+        ["ra", "ra"],
+        ["hc", "hc"],
+        ["lt", "lt"],
+        ["ann", "announce"],
+        ["sh", "saveHist"],
+        ["sk2", "skip", "n"],
+        ["vc", "vc"],
+      ].forEach((a) => bind(...a));
+      ["theme", "fsz", "ra", "hc", "lt"].forEach(apply);
+      function loadVoices() {
+        if (!window.speechSynthesis) return;
+        const v = speechSynthesis.getVoices(),
+          sel = $("#vs");
+        sel.textContent = "";
+        if (!v.length) {
+          const o = document.createElement("option");
+          o.value = "";
+          o.textContent = "Default voice";
+          sel.append(o);
+          return;
+        }
+        v.forEach((x) => {
+          const o = document.createElement("option");
+          o.value = x.name;
+          o.textContent = `${x.name} (${x.lang})`;
+          sel.append(o);
+        });
+        if (S.vname) sel.value = S.vname;
+      }
+      if (window.speechSynthesis) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+      }
+      function speak(t) {
+        if (!window.speechSynthesis) return false;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(t);
+        u.voice =
+          speechSynthesis.getVoices().find((v) => v.name == S.vname) || null;
+        u.rate = S.vr;
+        u.volume = S.vv;
+        u.lang = S.lang;
+        speechSynthesis.speak(u);
+        return true;
+      }
+      const esc = (x) =>
+        String(x).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      if (S.saveHist) {
+        CH = LS("fingerverse-cur") || [];
+        HX = LS("fingerverse-hx") || [];
+      }
+      function add(r, t, meta) {
+        CH.push({ r, t, meta });
+        drawChat();
+        if (S.saveHist) LS("fingerverse-cur", CH);
+      }
+      const sys = (t) => add("s", t);
+      function drawChat() {
+        const m = $("#msgs");
+        m.innerHTML =
+          CH.map(
+            (x) =>
+              `<div class="m ${x.r}">${esc(x.t)}${x.meta ? `<small>${esc(x.meta)}</small>` : ""}</div>`,
+          ).join("") ||
+          '<div class="m s">No messages yet. Type, or use Voice or Silent mode.</div>';
+        m.scrollTop = m.scrollHeight;
+      }
+      function clearChat() {
+        if (CH.length && S.saveHist) {
+          HX.unshift({ at: Date.now(), msgs: CH });
+          HX = HX.slice(0, 30);
+          LS("fingerverse-hx", HX);
+        }
+        CH = [];
+        if (S.saveHist) LS("fingerverse-cur", []);
+        drawChat();
+      }
+      function drawHist() {
+        $("#pg-history").innerHTML =
+          "<h3>History</h3>" +
+          (HX.map(
+            (x) =>
+              `<details><summary>${new Date(x.at).toLocaleString()}, ${x.msgs.length} messages</summary>${x.msgs.map((y) => `<div class="m ${y.r}">${esc(y.t)}</div>`).join("")}</details>`,
+          ).join("") ||
+            "<small>No saved conversations yet. Clear a conversation to archive it here.</small>");
+      }
+      function local(q) {
+        const l = q.toLowerCase(),
+          has = (...w) => w.some((x) => l.includes(x));
+        const m = [
+          ["shapes", "shapes"],
+          ["string", "strings"],
+          ["draw", "draw"],
+          ["piano", "music"],
+          ["music", "music"],
+        ].find((x) => l.includes(x[0]));
+        if (m && has("mode", "switch", "go to")) {
+          setMode(m[1]);
+          return "Switched to " + m[1] + " mode.";
+        }
+        const ci = CN.findIndex((c) => l.includes(c)),
+          ty = TY.find(
+            (t) =>
+              l.includes(t) ||
+              l.includes(NAMES[t].toLowerCase().replace("3d ", "")),
+          );
+        if (ty && has("make", "create", "add")) {
+          setType(ty);
+          if (ci >= 0) setColor(COL[ci]);
+          const s = mk(ty, { x: W / 2, y: H / 2 });
+          s.color = S.color;
+          shapes.push(s);
+          S.sel = s;
+          burst(s.x, s.y, s.color, 30);
+          snap();
+          return (
+            "Created a " + NAMES[ty] + " in the middle of the Home screen."
+          );
+        }
+        if (ci >= 0 && has("colour", "color")) {
+          setColor(COL[ci]);
+          return "Colour set to " + CN[ci] + ".";
+        }
+        if (has("undo")) {
+          undo();
+          return "Undone.";
+        }
+        if (has("redo")) {
+          redo();
+          return "Redone.";
+        }
+        if (has("delete", "remove"))
+          return S.sel
+            ? (del(), "Deleted the selected shape.")
+            : "No shape is selected.";
+        if (
+          has("clear", "reset") &&
+          has("canvas", "scene", "everything", "all")
+        ) {
+          $("#rst").click();
+          return "Scene cleared.";
+        }
+        if (has("help", "what can you do", "guide"))
+          return "I can switch modes, create shapes, change colours, undo, redo, delete and clear. Try: make a red star, or switch to draw mode. The Guide button lists the hand gestures.";
+        if (/\b(hi|hello|hey)\b/.test(l))
+          return "Hello! Ask me to make a shape, change colour or switch mode.";
+        return S.style == "short"
+          ? "I am only a simple on-device helper, not a language model. Say help to see what I can do."
+          : "I am a simple on-device helper, not a language model, so I cannot hold open conversations. I can switch modes, create shapes, change colours, undo, redo, delete and clear. For free conversation, turn on Use my own AI server in Settings and point it at your own endpoint.";
+      }
+      async function ask(t) {
+        if (S.ext && S.ep) {
+          try {
+            const r = await fetch(S.ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                messages: CH.filter((x) => x.r != "s").map((x) => ({
+                  role: x.r == "u" ? "user" : "assistant",
+                  content: x.t,
+                })),
+                style: S.style,
+              }),
+            });
+            if (!r.ok) throw Error("HTTP " + r.status);
+            const j = await r.json();
+            if (typeof j.reply !== "string" || !j.reply)
+              throw Error("no reply field");
+            let h = "";
+            try {
+              h = new URL(S.ep).host;
+            } catch (e) {}
+            return { t: j.reply, src: "ext", host: h };
+          } catch (e) {
+            sys(
+              "Your AI server failed (" +
+                e.message +
+                "). Using the local helper instead.",
+            );
+          }
+        }
+        return { t: local(t), src: "local" };
+      }
+      async function send(t, via, conf) {
+        t = t.trim();
+        if (!t) return;
+        add(
+          "u",
+          t,
+          via + (conf ? ", confidence " + ((conf * 100) | 0) + "%" : ""),
+        );
+        $("#cinfo").textContent = "Thinking...";
+        const r = await ask(t);
+        add(
+          "a",
+          r.t,
+          r.src == "local"
+            ? "Local helper: rule-based, not an AI model"
+            : "External AI: " + r.host,
+        );
+        ui();
+        if (S.apb) speak(r.t);
+      }
+      function eff() {
+        if (S.comm != "auto") return S.comm;
+        if (SR && !S.micMuted && !micDenied) return "voice";
+        if (camOn) return "silent";
+        return "text";
+      }
+      function ui() {
+        $("#mic").textContent = listening
+          ? "Stop listening"
+          : "Start listening";
+        $("#mic").classList.toggle("on", listening);
+        $("#mute").textContent = S.micMuted ? "Unmute mic" : "Mute mic";
+        $("#cam2").textContent = camOn ? "Camera off" : "Camera on";
+        document
+          .querySelectorAll("#comm button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.c == S.comm));
+        $("#vbox").style.display = eff() == "voice" ? "" : "none";
+        $("#sbox").style.display = eff() == "silent" ? "" : "none";
+        $("#cinfo").textContent =
+          (S.comm == "auto" ? "Automatic: using " + eff() + " input. " : "") +
+          (eff() == "text"
+            ? "No voice or camera input available, so use the text box."
+            : "");
+      }
+      function setComm(c) {
+        S.comm = c;
+        if (listening && eff() != "voice") listen(false);
+        if (eff() == "silent" && page == "chat") startLip();
+        ui();
+      }
+      function listen(on) {
+        wantListen = on;
+        if (!on) {
+          if (rec)
+            try {
+              rec.stop();
+            } catch (e) {}
+          return;
+        }
+        if (!SR)
+          return sys(
+            "Speech recognition is not supported in this browser. Try Chrome on Android.",
+          );
+        if (S.micMuted)
+          return sys("Microphone is muted. Tap Unmute mic first.");
+        if (rec) {
+          rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
+          try {
+            rec.stop();
+          } catch (e) {}
+        }
+        rec = new SR();
+        rec.lang = S.lang;
+        rec.interimResults = true;
+        rec.continuous = S.cont;
+        rec.onstart = () => {
+          listening = true;
+          ui();
+        };
+        rec.onresult = (e) => {
+          let f = "",
+            i = "",
+            c = 0;
+          for (let k = e.resultIndex; k < e.results.length; k++) {
+            const r = e.results[k];
+            if (r.isFinal) {
+              f += r[0].transcript;
+              c = r[0].confidence;
+            } else i += r[0].transcript;
+          }
+          $("#live").textContent = i;
+          if (f.trim()) {
+            $("#live").textContent = "";
+            send(f, "Voice", c);
+          }
+        };
+        rec.onerror = (e) => {
+          wantListen = false;
+          const d =
+            e.error == "not-allowed" || e.error == "service-not-allowed";
+          if (d) micDenied = true;
+          sys(
+            d
+              ? "Microphone permission was denied. Allow it in browser settings."
+              : e.error == "no-speech"
+                ? "No speech heard."
+                : "Voice error: " + e.error,
+          );
+          if (d && S.asw && S.comm != "silent") {
+            setComm("silent");
+            sys("Switched to Silent mode automatically.");
+          }
+        };
+        rec.onend = () => {
+          listening = false;
+          if (wantListen && S.cont && !S.micMuted) {
+            try {
+              rec.start();
+            } catch (x) {}
+          } else wantListen = false;
+          ui();
+        };
+        try {
+          rec.start();
+        } catch (e) {
+          sys("Could not start listening: " + e.message);
+        }
+      }
+      function camStop() {
+        if (vid.srcObject) {
+          vid.srcObject.getTracks().forEach((t) => t.stop());
+          vid.srcObject = null;
+        }
+        camOn = false;
+        HS.forEach((h) => {
+          if (h.on) {
+            drop(h);
+            h.on = false;
+            h.pts = null;
+          }
+        });
+        ui();
+      }
+      async function camStart() {
+        try {
+          await cam();
+          camOn = true;
+        } catch (e) {
+          camOn = false;
+          toast(
+            "Camera failed: " +
+              (e.name == "NotAllowedError" ? "permission denied" : e.message),
+          );
+        }
+        ui();
+      }
+      function initFace() {
+        if (face) return Promise.resolve();
+        if (faceP) return faceP;
+        faceP = (async () => {
+          const B =
+              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",
+            m = await import(B + "/vision_bundle.mjs"),
+            fs = await m.FilesetResolver.forVisionTasks(B + "/wasm");
+          const o = (d) => ({
+            baseOptions: {
+              modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+              delegate: d,
+            },
+            runningMode: "VIDEO",
+            numFaces: 1,
+          });
+          try {
+            face = await m.FaceLandmarker.createFromOptions(fs, o("GPU"));
+          } catch (e) {
+            face = await m.FaceLandmarker.createFromOptions(fs, o("CPU"));
+          }
+          LIPS = [
+            ...new Set(
+              m.FaceLandmarker.FACE_LANDMARKS_LIPS.flatMap((c) => [
+                c.start,
+                c.end,
+              ]),
+            ),
+          ];
+        })().catch((e) => {
+          faceP = null;
+          throw e;
+        });
+        return faceP;
+      }
+      async function startLip() {
+        if (S.facing != "user") {
+          S.facing = "user";
+          S.mirror = true;
+          $("#mir").classList.add("on");
+          if (camOn) await camStart();
+        }
+        if (!camOn) await camStart();
+        if (!camOn) {
+          $("#lm").textContent = "Camera is off. Turn it on to track lips.";
+          return;
+        }
+        $("#lm").textContent = "Loading face model...";
+        try {
+          await initFace();
+          $("#lm").textContent = "";
+        } catch (e) {
+          $("#lm").textContent = "Face model failed to load: " + e.message;
+        }
+      }
+      function faceStep(n) {
+        if (
+          !face ||
+          !camOn ||
+          page != "chat" ||
+          eff() != "silent" ||
+          vid.readyState < 2 ||
+          n - fcT < 90
+        )
+          return;
+        fcT = n;
+        let r;
+        try {
+          r = face.detectForVideo(vid, n);
+        } catch (e) {
+          return;
+        }
+        const c = $("#fc").getContext("2d"),
+          w = 200,
+          h = 150,
+          lm = r.faceLandmarks[0];
+        c.save();
+        if (S.mirror) {
+          c.translate(w, 0);
+          c.scale(-1, 1);
+        }
+        c.drawImage(vid, 0, 0, w, h);
+        c.restore();
+        if (!lm) {
+          lipHist = [];
+          $("#lm").textContent = "No face found. Look at the front camera.";
+          return;
+        }
+        const d = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y),
+          mr = d(13, 14) / (d(78, 308) || 1e-6);
+        lipHist.push([n, mr]);
+        while (lipHist.length && n - lipHist[0][0] > 1500) lipHist.shift();
+        let tr = 0;
+        for (let i = 1; i < lipHist.length; i++)
+          if (lipHist[i - 1][1] > S.lsens != lipHist[i][1] > S.lsens) tr++;
+        if (S.lipdots) {
+          c.fillStyle = "#22d3ee";
+          LIPS.forEach((i) => {
+            const x = (S.mirror ? 1 - lm[i].x : lm[i].x) * w;
+            c.beginPath();
+            c.arc(x, lm[i].y * h, 1.5, 0, 7);
+            c.fill();
+          });
+        }
+        $("#lm").innerHTML =
+          `Face: tracked<br>Mouth openness: ${mr.toFixed(2)}<br>Lip movement: ${tr >= 4 ? "yes" : "no"} (${tr >> 1} open-close cycles in 1.5 s)<br>Word recognition: not available (no lip-reading model)`;
+      }
+      function go(p) {
+        const pg = { chat: "chat", voice: "chat", silent: "chat" }[p] || p;
+        page = pg;
+        $("#NV").classList.remove("open");
+        $("#PG").classList.toggle("open", p != "home");
+        $("#K").style.display = p == "home" ? "flex" : "none";
+        document
+          .querySelectorAll(".pg")
+          .forEach((x) => x.classList.toggle("open", x.id == "pg-" + pg));
+        document
+          .querySelectorAll("#NV button")
+          .forEach((b) => b.classList.toggle("on", b.dataset.go == p));
+        if (pg != "chat") listen(false);
+        if (p == "voice") {
+          S.comm = "voice";
+        } else if (p == "silent") {
+          S.comm = "silent";
+          if (listening) listen(false);
+        }
+        if (pg == "chat") {
+          drawChat();
+          ui();
+          if (eff() == "silent") startLip();
+        }
+        if (p == "history") drawHist();
+        if (S.announce) say(p);
+      }
+      document
+        .querySelectorAll("#NV button")
+        .forEach((b) => (b.onclick = () => go(b.dataset.go)));
+      document
+        .querySelectorAll("#comm button")
+        .forEach((b) => (b.onclick = () => setComm(b.dataset.c)));
+      $("#mic").onclick = () => listen(!listening);
+      $("#mute").onclick = () => {
+        S.micMuted = !S.micMuted;
+        if (S.micMuted) listen(false);
+        ui();
+      };
+      $("#snd").onclick = () => {
+        send($("#ti").value, "Typed");
+        $("#ti").value = "";
+      };
+      $("#ti").onkeydown = (e) => {
+        if (e.key == "Enter") $("#snd").click();
+      };
+      $("#tp").onclick = () =>
+        window.speechSynthesis && speechSynthesis.pause();
+      $("#tr").onclick = () =>
+        window.speechSynthesis && speechSynthesis.resume();
+      $("#ts").onclick = () =>
+        window.speechSynthesis && speechSynthesis.cancel();
+      $("#cc").onclick = clearChat;
+      $("#cam2").onclick = () =>
+        camOn
+          ? camStop()
+          : camStart().then(() => {
+              if (eff() == "silent") startLip();
+            });
+      $("#vt").onclick = () => speak("This is how I sound.");
+      $("#kill").onclick = () => {
+        camStop();
+        listen(false);
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        toast("Camera and microphone stopped");
+      };
+      $("#dh").onclick = () => {
+        HX = [];
+        LS("fingerverse-hx", []);
+        LS("fingerverse-cur", []);
+        drawHist();
+        toast("Saved history deleted");
+      };
+      drawChat();
+      ui();
     </script>
   </body>
 </html>
