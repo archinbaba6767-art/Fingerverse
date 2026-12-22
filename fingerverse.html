@@ -389,7 +389,18 @@
   <body>
     <canvas id="cv"></canvas><video id="v" playsinline muted></video>
     <div id="T" class="g">
-      <button id="bl">Menu</button><b>FINGERVERSE</b
+      <a
+        href="/"
+        style="
+          color: #f4f2ea;
+          text-decoration: none;
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          padding: 4px 10px;
+          border-radius: 6px;
+          font-size: 12px;
+        "
+        >← Site</a
+      ><button id="bl">Menu</button><b>FINGERVERSE</b
       ><button id="bg">Guide</button><button id="br">SHAPES</button>
     </div>
     <div id="L" class="pn g">
@@ -758,6 +769,16 @@
         an internet connection, because MediaPipe loads from a CDN. Video stays
         on your device.</small
       ><button id="go" class="on">Start camera</button>
+      <a
+        href="/"
+        style="
+          margin-top: 12px;
+          color: rgba(255, 255, 255, 0.72);
+          font-size: 13px;
+          text-decoration: none;
+        "
+        >← Back to FingerVerse website</a
+      >
       <div id="msg"></div>
     </div>
     <script>
@@ -2154,6 +2175,21 @@
           HL = await m.HandLandmarker.createFromOptions(fs, opt("CPU"));
         }
       }
+      const urlModeMap = {
+        shapes: "shapes",
+        play: "shapes",
+        color: "shapes",
+        strings: "strings",
+        draw: "draw",
+        music: "music",
+        piano: "music",
+        sound: "music",
+      };
+      const initialModeParam = new URLSearchParams(location.search)
+        .get("mode")
+        ?.toLowerCase();
+      const initialMode =
+        (initialModeParam && urlModeMap[initialModeParam]) || "shapes";
       $("#go").onclick = async () => {
         try {
           $("#msg").textContent = "Loading hand tracking...";
@@ -2161,7 +2197,7 @@
           await cam();
           await initHL();
           $("#S").style.display = "none";
-          setMode("shapes");
+          setMode(initialMode);
           requestAnimationFrame(loop);
         } catch (e) {
           $("#msg").textContent =

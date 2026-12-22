@@ -4,11 +4,15 @@ const path = require("path");
 const os = require("os");
 
 const ROOT = __dirname;
+const LANDING_DIR = path.join(ROOT, "landing");
 const DATA_DIR = path.join(ROOT, "data", "scenes");
+const WAITLIST_FILE = path.join(ROOT, "data", "waitlist.json");
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const SCENE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_PLANS = new Set(["Explorer", "Creator"]);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -80,6 +84,45 @@ async function handleApi(req, res, pathname) {
       name: "fingerverse",
       time: new Date().toISOString(),
     });
+  }
+
+  if (req.method === "POST" && pathname === "/api/waitlist") {
+    try {
+      const raw = await readBody(req);
+      const parsed = JSON.parse(raw || "{}");
+      const email = typeof parsed.email === "string" ? parsed.email.trim().toLowerCase() : "";
+      if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+        return sendJson(res, 400, { error: "Please enter a valid email address." });
+      }
+      const plan = typeof parsed.plan === "string" && ALLOWED_PLANS.has(parsed.plan)
+        ? parsed.plan
+        : "Creator";
+      let entries = [];
+      if (fs.existsSync(WAITLIST_FILE)) {
+        try {
+          const existing = JSON.parse(fs.readFileSync(WAITLIST_FILE, "utf8"));
+          if (Array.isArray(existing)) entries = existing;
+        } catch {
+          entries = [];
+        }
+      }
+      const existingEntry = entries.find((entry) => entry && entry.email === email);
+      if (existingEntry) {
+        return sendJson(res, 200, { ok: true, alreadyJoined: true, plan: existingEntry.plan || plan });
+      }
+      const record = {
+        email,
+        plan,
+        createdAt: new Date().toISOString(),
+      };
+      entries.push(record);
+      fs.writeFileSync(WAITLIST_FILE, JSON.stringify(entries, null, 2), "utf8");
+      return sendJson(res, 200, { ok: true, alreadyJoined: false, plan });
+    } catch (err) {
+      return sendJson(res, err.status || 400, {
+        error: err.message || "Bad request",
+      });
+    }
   }
 
   if (req.method === "GET" && pathname === "/api/scenes") {
@@ -155,8 +198,28 @@ async function handleApi(req, res, pathname) {
   return sendJson(res, 404, { error: "Not found" });
 }
 
+function sendFile(req, res, filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      return res.end("Not found");
+    }
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "Content-Length": stat.size,
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(self), microphone=(self)",
+      "Cache-Control": "no-cache",
+    });
+    if (req.method === "HEAD") return res.end();
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
+
 function serveStatic(req, res, pathname) {
-  let reqPath = pathname === "/" || pathname === "/index.html" ? "/fingerverse.html" : pathname;
+  let reqPath = pathname || "/";
   try {
     reqPath = decodeURIComponent(reqPath);
   } catch {
@@ -182,29 +245,50 @@ function serveStatic(req, res, pathname) {
     return res.end("Forbidden");
   }
 
+  // Route AR playground aliases directly to fingerverse.html
+  if (
+    lower === "/app" ||
+    lower === "/app/" ||
+    lower === "/playground" ||
+    lower === "/playground/" ||
+    lower === "/fingerverse.html"
+  ) {
+    return sendFile(req, res, path.join(ROOT, "fingerverse.html"));
+  }
+
+  // Keep ATLIS.html directly reachable if requested
+  if (lower === "/atlis.html") {
+    return sendFile(req, res, path.join(ROOT, "ATLIS.html"));
+  }
+
+  const landingIndex = path.join(LANDING_DIR, "index.html");
+  const hasLandingBuild = fs.existsSync(landingIndex);
+
+  if (hasLandingBuild) {
+    const landingCandidate = path.resolve(LANDING_DIR, "." + (reqPath === "/" ? "/index.html" : reqPath));
+    if (landingCandidate !== LANDING_DIR && !landingCandidate.startsWith(LANDING_DIR + path.sep)) {
+      res.writeHead(403);
+      return res.end("Forbidden");
+    }
+    if (fs.existsSync(landingCandidate) && fs.statSync(landingCandidate).isFile()) {
+      return sendFile(req, res, landingCandidate);
+    }
+    // SPA fallback for client-side routes without a file extension
+    if (!path.extname(reqPath)) {
+      return sendFile(req, res, landingIndex);
+    }
+  } else if (reqPath === "/" || reqPath === "/index.html") {
+    // Fallback to the AR app if the landing site has not been built yet
+    return sendFile(req, res, path.join(ROOT, "fingerverse.html"));
+  }
+
   const fullPath = path.resolve(ROOT, "." + reqPath);
   if (fullPath !== ROOT && !fullPath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
 
-  fs.stat(fullPath, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("Not found");
-    }
-    const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, {
-      "Content-Type": MIME[ext] || "application/octet-stream",
-      "Content-Length": stat.size,
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(self), microphone=(self)",
-      "Cache-Control": "no-cache",
-    });
-    if (req.method === "HEAD") return res.end();
-    fs.createReadStream(fullPath).pipe(res);
-  });
+  return sendFile(req, res, fullPath);
 }
 
 const server = http.createServer((req, res) => {
